@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import InputArea from './components/InputArea';
 import FlashcardInterface from './components/FlashcardInterface';
 import DeckHistory from './components/DeckHistory';
-import { supabase } from './supabaseClient';
 
 function App() {
   const [deck, setDeck] = useState(null);
@@ -16,31 +15,28 @@ function App() {
   }, []);
 
   const fetchDecks = async () => {
-    const { data, error } = await supabase
-      .from('decks')
-      .select('*')
-      .order('created_at', { ascending: false });
-      
-    if (error) {
-      console.error('Error fetching decks:', error);
-    } else {
-      setSavedDecks(data || []);
+    try {
+      const res = await fetch('/api/decks');
+      if (res.ok) {
+        const data = await res.json();
+        setSavedDecks(data);
+      }
+    } catch (err) {
+      console.error('Error fetching decks:', err);
     }
   };
 
   const handleSelectDeck = async (deckId) => {
     setCurrentDeckId(deckId);
     setError(null);
-    const { data, error } = await supabase
-      .from('flashcards')
-      .select('*')
-      .eq('deck_id', deckId);
-      
-    if (error) {
-      console.error('Error fetching flashcards:', error);
+    try {
+      const res = await fetch(`/api/flashcards?deck_id=${deckId}`);
+      if (!res.ok) throw new Error('Failed to load deck');
+      const data = await res.json();
+      setDeck(data);
+    } catch (err) {
+      console.error('Error fetching flashcards:', err);
       setError('Failed to load the selected deck.');
-    } else {
-      setDeck(data || []);
     }
   };
 
@@ -48,48 +44,44 @@ function App() {
     setIsGenerating(true);
     setError(null);
     try {
-      const response = await fetch('http://localhost:3001/api/generate-flashcards', {
+      const aiRes = await fetch('/api/generate-flashcards', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text }),
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to generate flashcards');
-      }
+      if (!aiRes.ok) throw new Error('Failed to generate flashcards');
+      const generatedFlashcards = await aiRes.json();
 
-      const generatedFlashcards = await response.json();
-      
-      // Save to Supabase
-      const title = generatedFlashcards[0]?.front 
-        ? generatedFlashcards[0].front.substring(0, 50) + (generatedFlashcards[0].front.length > 50 ? '...' : '') 
+      const title = generatedFlashcards[0]?.front
+        ? generatedFlashcards[0].front.substring(0, 50) +
+          (generatedFlashcards[0].front.length > 50 ? '...' : '')
         : 'Generated Deck';
-        
-      const { data: deckData, error: deckError } = await supabase
-        .from('decks')
-        .insert([{ title }])
-        .select()
-        .single();
-        
-      if (deckError) throw deckError;
-      
-      const flashcardsToInsert = generatedFlashcards.map(card => ({
-        deck_id: deckData.id,
-        front: card.front,
-        back: card.back
-      }));
-      
-      const { error: cardsError } = await supabase
-        .from('flashcards')
-        .insert(flashcardsToInsert);
-        
-      if (cardsError) throw cardsError;
-      
+
+      const deckRes = await fetch('/api/decks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title }),
+      });
+      if (!deckRes.ok) throw new Error('Failed to save deck');
+      const deckData = await deckRes.json();
+
+      const cardsRes = await fetch('/api/flashcards', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cards: generatedFlashcards.map((card) => ({
+            deckId: deckData.id,
+            front: card.front,
+            back: card.back,
+          })),
+        }),
+      });
+      if (!cardsRes.ok) throw new Error('Failed to save flashcards');
+
       setDeck(generatedFlashcards);
       setCurrentDeckId(deckData.id);
-      fetchDecks(); // Refresh list
+      fetchDecks();
     } catch (err) {
       console.error(err);
       setError('An error occurred. Please try again.');
@@ -112,10 +104,10 @@ function App() {
       <main className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-200px)] min-h-[600px]">
         {/* Left Column: History (3 columns) */}
         <div className="lg:col-span-3 h-full">
-          <DeckHistory 
-            decks={savedDecks} 
-            onSelectDeck={handleSelectDeck} 
-            currentDeckId={currentDeckId} 
+          <DeckHistory
+            decks={savedDecks}
+            onSelectDeck={handleSelectDeck}
+            currentDeckId={currentDeckId}
           />
         </div>
 
