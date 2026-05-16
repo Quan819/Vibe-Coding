@@ -48,7 +48,7 @@ function App() {
     setIsGenerating(true);
     setError(null);
     try {
-      const response = await fetch('http://localhost:3001/api/generate-flashcards', {
+      const response = await fetch('/api/generate-flashcards', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
