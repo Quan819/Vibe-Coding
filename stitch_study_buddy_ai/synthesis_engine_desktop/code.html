@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Study Buddy - Desktop Synthesis Engine</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary-container": "#800000",
+                      "on-secondary-fixed": "#1e1b18",
+                      "outline-variant": "#e2bfb9",
+                      "surface-container": "#efeeea",
+                      "inverse-surface": "#2f312e",
+                      "surface-container-highest": "#e3e2df",
+                      "on-error": "#ffffff",
+                      "secondary-fixed-dim": "#cdc5c0",
+                      "primary-fixed": "#ffdad4",
+                      "on-secondary": "#ffffff",
+                      "background": "#faf9f5",
+                      "surface-tint": "#b22b1d",
+                      "on-tertiary-fixed-variant": "#5f402a",
+                      "on-primary": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "error-container": "#ffdad6",
+                      "on-secondary-container": "#67625e",
+                      "primary-fixed-dim": "#ffb4a8",
+                      "tertiary-fixed": "#ffdcc6",
+                      "primary": "#570000",
+                      "surface": "#faf9f5",
+                      "on-secondary-fixed-variant": "#4b4642",
+                      "inverse-primary": "#ffb4a8",
+                      "on-tertiary": "#ffffff",
+                      "tertiary-container": "#533621",
+                      "surface-bright": "#faf9f5",
+                      "secondary-fixed": "#e9e1dc",
+                      "error": "#ba1a1a",
+                      "on-primary-fixed": "#410000",
+                      "tertiary-fixed-dim": "#eabda0",
+                      "tertiary": "#3a210d",
+                      "surface-variant": "#e3e2df",
+                      "surface-container-lowest": "#ffffff",
+                      "on-tertiary-container": "#c99f83",
+                      "on-primary-container": "#ff8371",
+                      "on-background": "#1b1c1a",
+                      "surface-container-high": "#e9e8e4",
+                      "secondary-container": "#e6ded9",
+                      "outline": "#8e706c",
+                      "surface-dim": "#dbdad6",
+                      "on-tertiary-fixed": "#2d1604",
+                      "on-surface-variant": "#5a413d",
+                      "surface-container-low": "#f4f4f0",
+                      "secondary": "#635d5a",
+                      "on-primary-fixed-variant": "#8f0f07",
+                      "on-surface": "#1b1c1a",
+                      "inverse-on-surface": "#f2f1ed"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin": "32px",
+                      "container-max-width": "1280px",
+                      "unit": "8px",
+                      "gutter": "24px"
+              },
+              "fontFamily": {
+                      "display-lg": ["Geist"],
+                      "display-lg-mobile": ["Geist"],
+                      "body-md": ["Geist"],
+                      "body-lg": ["Geist"],
+                      "label-sm": ["Geist"],
+                      "headline-md": ["Geist"]
+              },
+              "fontSize": {
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                      "display-lg-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "label-sm": ["13px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "500"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 191, 185, 0.5); /* outline-variant at 50% */
+        }
+        .ai-glow {
+            box-shadow: 0 0 15px rgba(128, 0, 0, 0.2); /* primary-container at 20% */
+            border: 1px solid rgba(128, 0, 0, 0.3);
+        }
+        /* Custom scrollbar for text area */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e2bfb9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8e706c;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex overflow-hidden">
+<!-- SideNavBar -->
+<nav class="hidden md:flex flex-col py-margin gap-unit h-screen border-r border-outline-variant/15 bg-surface-container-low fixed left-0 top-0 w-64 z-40">
+<div class="px-margin mb-8">
+<h1 class="font-display-lg text-display-lg text-primary-container">Study Buddy</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2 uppercase">Deep Work Session</p>
+</div>
+<ul class="flex flex-col gap-2 flex-grow">
+<li>
+<a class="flex items-center gap-4 text-on-surface-variant px-4 py-3 hover:bg-surface-container-highest transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="local_library">local_library</span>
+<span class="font-label-sm text-label-sm">Library</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-4 text-on-surface-variant px-4 py-3 hover:bg-surface-container-highest transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-label-sm text-label-sm">Study</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-4 bg-primary-container/10 text-primary-container font-bold border-r-4 border-primary-container px-4 py-3 opacity-80 transition-opacity" href="#">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+<span class="font-label-sm text-label-sm">AI Assistant</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-4 text-on-surface-variant px-4 py-3 hover:bg-surface-container-highest transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</li>
+</ul>
+<div class="px-4 mt-auto">
+<button class="w-full bg-primary-container text-on-primary py-3 px-4 rounded-lg font-label-sm text-label-sm flex items-center justify-center gap-2 hover:bg-surface-tint transition-colors">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                Start New Session
+            </button>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="ml-64 flex-1 h-screen overflow-y-auto p-margin flex flex-col">
+<header class="mb-8 flex justify-between items-end">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-background mb-1">Synthesis Engine</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Transform raw lecture notes into structured study materials.</p>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline" data-icon="help">help</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-widest">v2.1 Active</span>
+</div>
+</header>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-12 gap-gutter flex-1 min-h-0">
+<!-- Left Column: Raw Transcript (Spans 8 columns) -->
+<div class="col-span-8 flex flex-col h-full bg-surface-container-lowest border border-outline-variant/15 rounded-xl overflow-hidden shadow-sm">
+<div class="px-6 py-4 border-b border-outline-variant/15 bg-surface-container flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container" data-icon="edit_document">edit_document</span>
+<h3 class="font-label-sm text-label-sm text-on-background uppercase">Raw Transcript Input</h3>
+</div>
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]" data-icon="upload_file">upload_file</span>
+                        Import File
+                    </button>
+</div>
+<textarea class="flex-1 w-full p-6 resize-none bg-transparent border-none focus:ring-0 font-body-md text-body-md text-on-surface-variant placeholder:text-outline/50 outline-none" placeholder="Paste your lecture transcript, messy notes, or scattered thoughts here. The Synthesis Engine will organize and structure the content into an academic format..."></textarea>
+<div class="px-6 py-3 border-t border-outline-variant/15 bg-surface flex justify-between items-center">
+<span class="font-label-sm text-label-sm text-outline">0 Words</span>
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container transition-colors">Clear All</button>
+</div>
+</div>
+<!-- Right Column: Synthesis Options (Spans 4 columns) -->
+<div class="col-span-4 flex flex-col gap-gutter h-full">
+<!-- Options Panel -->
+<div class="glass-panel rounded-xl p-6 flex flex-col gap-6">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-primary-container" data-icon="tune">tune</span>
+<h3 class="font-label-sm text-label-sm text-on-background uppercase">Synthesis Directives</h3>
+</div>
+<!-- Toggles -->
+<div class="flex flex-col gap-4">
+<label class="flex items-start gap-4 cursor-pointer group">
+<div class="relative flex items-center">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-10 h-5 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-background font-medium group-hover:text-primary-container transition-colors">Executive Summary</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Condense main arguments into a briefing.</span>
+</div>
+</label>
+<div class="w-full h-px bg-outline-variant/20"></div>
+<label class="flex items-start gap-4 cursor-pointer group">
+<div class="relative flex items-center">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-10 h-5 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-background font-medium group-hover:text-primary-container transition-colors">Generate Flashcards</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Extract key terms and definitions.</span>
+</div>
+</label>
+<div class="w-full h-px bg-outline-variant/20"></div>
+<label class="flex items-start gap-4 cursor-pointer group">
+<div class="relative flex items-center">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-10 h-5 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-background font-medium group-hover:text-primary-container transition-colors">Study Schedule</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Map concepts to a spaced repetition timeline.</span>
+</div>
+</label>
+</div>
+<!-- Tone Selector -->
+<div class="mt-4">
+<label class="font-label-sm text-label-sm text-outline block mb-2">Output Tone</label>
+<select class="w-full bg-transparent border-b-2 border-outline-variant/50 focus:border-primary-container outline-none py-2 font-body-md text-on-background transition-colors appearance-none cursor-pointer">
+<option value="academic">Rigorous Academic</option>
+<option value="simple">Simplified Explaination</option>
+<option value="bullet">Bullet Points Only</option>
+</select>
+</div>
+</div>
+<!-- Commence Button Area -->
+<div class="mt-auto pt-4">
+<button class="w-full bg-primary-container text-on-primary py-4 px-6 rounded-xl font-headline-md text-headline-md ai-glow flex items-center justify-center gap-3 hover:bg-surface-tint transition-all active:scale-95 group relative overflow-hidden">
+<!-- Shimmer effect -->
+<div class="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:animate-[shimmer_1.5s_infinite]"></div>
+<span class="material-symbols-outlined text-[28px]" data-icon="memory">memory</span>
+                        Commence Synthesis
+                    </button>
+<p class="text-center font-label-sm text-label-sm text-on-surface-variant mt-3 opacity-70">Estimated processing time: ~12 seconds</p>
+</div>
+</div>
+</div>
+</main>
+<style>
+        @keyframes shimmer {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+    </style>
+</body></html>
